@@ -1,0 +1,1755 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShutterFlow — All-in-One Photography Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            charcoal: {
+              950: '#121110',
+              900: '#181715',
+              800: '#22201d',
+              700: '#2e2b27',
+              600: '#423e38',
+            },
+            cream: {
+              50: '#fcfbf9',
+              100: '#f6f3ed',
+              200: '#ebe5da',
+              300: '#d8cec0',
+            },
+            gold: {
+              400: '#e2b561',
+              500: '#c9963b',
+              600: '#a87826',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #121110;
+      color: #f6f3ed;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #181715;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #423e38;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #c9963b;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .tab-pane {
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col lg:flex-row bg-charcoal-950 text-cream-100">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Desktop Left Sidebar -->
+  <aside class="hidden lg:flex lg:flex-col lg:w-64 bg-charcoal-900 border-r border-charcoal-700/70 fixed inset-y-0 left-0 z-30">
+    <div class="p-6 border-b border-charcoal-700/60">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center text-charcoal-950 shadow-lg shadow-gold-500/20">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+            <circle cx="12" cy="13" r="4"></circle>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-serif text-xl font-semibold tracking-tight text-cream-50 leading-none">ShutterFlow</h1>
+          <p class="text-[11px] uppercase tracking-[0.18em] text-gold-400/90 mt-1">Studio + Square</p>
+        </div>
+      </div>
+    </div>
+
+    <nav class="flex-1 p-4 space-y-1.5" id="desktop-nav">
+      <!-- Populated by JS -->
+    </nav>
+
+    <div class="p-4 border-t border-charcoal-700/60 space-y-3">
+      <button onclick="openShotListDrawer()" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-charcoal-800 hover:bg-charcoal-700 border border-charcoal-600/60 transition text-sm font-medium text-cream-100">
+        <span class="flex items-center gap-2.5">
+          <svg class="w-4 h-4 text-gold-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+          Shot List
+        </span>
+        <span id="sidebar-shotlist-badge" class="px-2 py-0.5 text-xs rounded-full bg-gold-500/20 text-gold-400 font-semibold">0</span>
+      </button>
+      <div class="px-2 flex items-center justify-between text-[11px] text-cream-300/60">
+        <span>Square API Ready</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Local Sync</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Mobile Top Header -->
+  <header class="lg:hidden sticky top-0 z-30 bg-charcoal-900/95 backdrop-blur-md border-b border-charcoal-700/70 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center text-charcoal-950">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+          <circle cx="12" cy="13" r="4"></circle>
+        </svg>
+      </div>
+      <span class="font-serif text-lg font-semibold text-cream-50">ShutterFlow</span>
+    </div>
+    <button onclick="openShotListDrawer()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-charcoal-800 border border-charcoal-600/70 text-xs font-medium text-cream-100">
+      <svg class="w-3.5 h-3.5 text-gold-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2"></path></svg>
+      <span>Shot List</span>
+      <span id="mobile-shotlist-badge" class="px-1.5 py-0.2 rounded-full bg-gold-500 text-charcoal-950 font-bold text-[10px]">0</span>
+    </button>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 lg:ml-64 pb-24 lg:pb-12 px-4 sm:px-6 lg:px-10 pt-6 max-w-7xl w-full mx-auto">
+
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <section id="tab-dashboard" class="tab-pane space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <p class="text-xs uppercase tracking-[0.2em] text-gold-400 font-medium">Studio Overview</p>
+          <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-cream-50 mt-1">Welcome back, Studio</h2>
+          <p class="text-sm text-cream-300/70 mt-1" id="dashboard-date-line"></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button onclick="openClientModal()" class="px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-charcoal-950 font-semibold text-sm transition shadow-lg shadow-gold-500/15 flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
+            New Client / Shoot
+          </button>
+          <button onclick="openShotListDrawer()" class="px-4 py-2.5 rounded-xl bg-charcoal-800 hover:bg-charcoal-700 border border-charcoal-600/70 text-cream-100 font-medium text-sm transition flex items-center gap-2">
+            Today's Shot List
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Stats Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-cream-50 text-charcoal-950 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-charcoal-600">Active Clients</span>
+            <span class="w-8 h-8 rounded-full bg-charcoal-950/5 flex items-center justify-center text-charcoal-800">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+            </span>
+          </div>
+          <div class="mt-3">
+            <span id="stat-active-clients" class="text-3xl font-bold tracking-tight">0</span>
+            <span class="text-xs text-charcoal-600 ml-2">in pipeline</span>
+          </div>
+        </div>
+
+        <div class="bg-cream-50 text-charcoal-950 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-charcoal-600">Upcoming Shoots</span>
+            <span class="w-8 h-8 rounded-full bg-gold-500/15 flex items-center justify-center text-gold-600">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+            </span>
+          </div>
+          <div class="mt-3">
+            <span id="stat-upcoming-shoots" class="text-3xl font-bold tracking-tight">0</span>
+            <span class="text-xs text-charcoal-600 ml-2">scheduled</span>
+          </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-charcoal-800 to-charcoal-900 border border-gold-500/30 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-gold-400">Pending Square Balance</span>
+            <span class="w-8 h-8 rounded-full bg-gold-500/15 flex items-center justify-center text-gold-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </span>
+          </div>
+          <div class="mt-3">
+            <span id="stat-pending-balance" class="text-3xl font-bold tracking-tight text-cream-50">$0</span>
+            <span class="text-xs text-cream-300/60 ml-2" id="stat-pending-count">0 invoices</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dashboard Main Split -->
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+        <!-- Upcoming Shoots List -->
+        <div class="lg:col-span-3 bg-charcoal-900 border border-charcoal-700/70 rounded-2xl p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-serif text-xl text-cream-50">Upcoming Shoots</h3>
+            <button onclick="switchTab('clients')" class="text-xs font-medium text-gold-400 hover:text-gold-300 transition">View CRM →</button>
+          </div>
+          <div id="dashboard-upcoming-list" class="space-y-3"></div>
+        </div>
+
+        <!-- Pending Square Invoices -->
+        <div class="lg:col-span-2 bg-charcoal-900 border border-charcoal-700/70 rounded-2xl p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-serif text-xl text-cream-50">Pending Square Invoices</h3>
+            <button onclick="switchTab('square')" class="text-xs font-medium text-gold-400 hover:text-gold-300 transition">Open Builder →</button>
+          </div>
+          <div id="dashboard-invoices-list" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- Golden Hour Banner Preview -->
+      <div class="bg-gradient-to-r from-charcoal-900 via-charcoal-800 to-amber-950/40 border border-gold-500/25 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-gold-500/15 border border-gold-400/30 flex items-center justify-center text-gold-400 shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+          </div>
+          <div>
+            <p class="text-xs uppercase tracking-wider text-gold-400 font-semibold">Today's Golden Hour Window</p>
+            <p id="dashboard-golden-window" class="text-lg font-semibold text-cream-50 mt-0.5">Calculating...</p>
+            <p id="dashboard-golden-location" class="text-xs text-cream-300/70">New Braunfels, TX • Adjust anytime in Planner & Sun</p>
+          </div>
+        </div>
+        <button onclick="switchTab('planner')" class="px-4 py-2 rounded-xl bg-charcoal-950/60 hover:bg-charcoal-950 border border-gold-400/30 text-gold-400 text-xs font-semibold transition shrink-0">
+          Open Sun Planner
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: POSING & PROMPTS ==================== -->
+    <section id="tab-posing" class="tab-pane hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <p class="text-xs uppercase tracking-[0.2em] text-gold-400 font-medium">Direction & Cue Cards</p>
+          <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-cream-50 mt-1">Posing & Prompts</h2>
+          <p class="text-sm text-cream-300/70 mt-1">Natural prompts to keep sessions relaxed, candid, and editorial.</p>
+        </div>
+        <button onclick="openShotListDrawer()" class="px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-charcoal-950 font-semibold text-sm transition flex items-center gap-2 self-start sm:self-auto">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2"></path></svg>
+          Open Shot List (<span id="posing-shotlist-count">0</span>)
+        </button>
+      </div>
+
+      <!-- Search & Category Filter -->
+      <div class="space-y-3">
+        <div class="relative">
+          <svg class="w-4 h-4 text-cream-300/50 absolute left-4 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+          <input id="pose-search" type="text" placeholder="Search prompts, vibes, or cues (e.g. walking, forehead, laugh)..." oninput="renderPoses()"
+            class="w-full pl-11 pr-4 py-3 rounded-xl bg-charcoal-900 border border-charcoal-700 text-cream-100 placeholder-cream-300/40 focus:outline-none focus:border-gold-400 text-sm" />
+        </div>
+        <div id="pose-categories" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Poses Grid -->
+      <div id="poses-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: PLANNER & SUN ==================== -->
+    <section id="tab-planner" class="tab-pane hidden space-y-6">
+      <div>
+        <p class="text-xs uppercase tracking-[0.2em] text-gold-400 font-medium">Light & Logistics</p>
+        <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-cream-50 mt-1">Planner & Sun</h2>
+        <p class="text-sm text-cream-300/70 mt-1">Calculate golden hour windows and check off your session gear.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Golden Hour Calculator Card -->
+        <div class="bg-charcoal-900 border border-charcoal-700/70 rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-serif text-xl text-cream-50">Sun & Golden Hour Calculator</h3>
+            <span class="px-2.5 py-1 rounded-full bg-gold-500/15 text-gold-400 text-[11px] font-semibold">Solar Math</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-cream-300/70 mb-1.5">Shoot Date</label>
+              <input id="sun-date" type="date" onchange="calculateAndRenderSun()"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-charcoal-800 border border-charcoal-600/80 text-cream-100 text-sm focus:outline-none focus:border-gold-400" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-cream-300/70 mb-1.5">Location Preset</label>
+              <select id="sun-preset" onchange="applySunPreset()"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-charcoal-800 border border-charcoal-600/80 text-cream-100 text-sm focus:outline-none focus:border-gold-400">
+                <option value="29.7030,-98.1245,New Braunfels, TX,-6">New Braunfels, TX</option>
+                <option value="30.2672,-97.7431,Austin, TX,-6">Austin, TX</option>
+                <option value="29.4241,-98.4936,San Antonio, TX,-6">San Antonio, TX</option>
+                <option value="34.0522,-118.2437,Los Angeles, CA,-8">Los Angeles, CA</option>
+                <option value="40.7128,-74.0060,New York, NY,-5">New York, NY</option>
+                <option value="47.6062,-122.3321,Seattle, WA,-8">Seattle, WA</option>
+                <option value="39.7392,-104.9903,Denver, CO,-7">Denver, CO</option>
+                <option value="custom">Custom Coordinates</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-medium text-cream-300/60 mb-1">Latitude</label>
+              <input id="sun-lat" type="number" step="0.0001" value="29.7030" onchange="setSunCustom()"
+                class="w-full px-3 py-2 rounded-xl bg-charcoal-800 border border-charcoal-600/80 text-cream-100 text-xs focus:outline-none focus:border-gold-400" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-cream-300/60 mb-1">Longitude</label>
+              <input id="sun-lng" type="number" step="0.0001" value="-98.1245" onchange="setSunCustom()"
+                class="w-full px-3 py-2 rounded-xl bg-charcoal-800 border border-charcoal-600/80 text-cream-100 text-xs focus:outline-none focus:border-gold-400" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-cream-300/60 mb-1">UTC Offset</label>
+              <input id="sun-tz" type="number" step="1" value="-6" onchange="calculateAndRenderSun()"
+                class="w-full px-3 py-2 rounded-xl bg-charcoal-800 border border-charcoal-600/80 text-cream-100 text-xs focus:outline-none focus:border-gold-400" />
+            </div>
+          </div>
+
+          <!-- Sun Results -->
+          <div id="sun-results" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <!-- Populated by JS -->
+          </div>
+          <p class="text-[11px] text-cream-300/50">Approximate local standard times computed client-side via NOAA-style solar declination math.</p>
+        </div>
+
+        <!-- Interactive Gear & Session Checklist -->
+        <div class="bg-charcoal-900 border border-charcoal-700/70 rounded-2xl p-5 sm:p-6 flex flex-col">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="font-serif text-xl text-cream-50">Gear & Session Checklist</h3>
+              <p class="text-xs text-cream-300/60 mt-0.5" id="checklist-progress-text">0 of 0 packed</p>
+            </div>
+            <button onclick="resetChecklistChecks()" class="text-xs text-cream-300/70 hover:text-gold-400 transition">Reset Checks</button>
+          </div>
+
+          <!-- Progress bar -->
+          <div class="w-full h-1.5 bg-charcoal-800 rounded-full overflow-hidden mb-4">
+            <div id="checklist-progress-bar" class="h-full bg-gold-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+
+          <form onsubmit="addChecklistItem(event)" class="flex gap-2 mb-4">
+            <input id="new-checklist-item" type="text" placeholder="Add gear item (e.g. 85mm f/1.4, reflector)..." required
+              class="flex-1 px-3.5 py-2.5 rounded-xl bg-charcoal-800 border border-charcoal-600/80 text-cream-100 placeholder-cream-300/40 text-sm focus:outline-none focus:border-gold-400" />
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-charcoal-950 font-semibold text-sm transition shrink-0">Add</button>
+          </form>
+
+          <div id="checklist-items" class="space-y-2 overflow-y-auto max-h-[380px] pr-1">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: CLIENTS (CRM) ==================== -->
+    <section id="tab-clients" class="tab-pane hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <p class="text-xs uppercase tracking-[0.2em] text-gold-400 font-medium">Pipeline & Booking</p>
+          <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-cream-50 mt-1">Clients CRM</h2>
+          <p class="text-sm text-cream-300/70 mt-1">Track sessions from inquiry to gallery delivery and jump straight to Square.</p>
+        </div>
+        <button onclick="openClientModal()" class="px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-charcoal-950 font-semibold text-sm transition flex items-center gap-2 self-start sm:self-auto">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
+          Add Client
+        </button>
+      </div>
+
+      <!-- Stage Filter Pills -->
+      <div id="crm-stage-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Client Cards Grid -->
+      <div id="crm-clients-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: SQUARE INVOICING ==================== -->
+    <section id="tab-square" class="tab-pane hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <p class="text-xs uppercase tracking-[0.2em] text-gold-400 font-medium">Square Invoices API</p>
+          <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-cream-50 mt-1">Square Invoicing</h2>
+          <p class="text-sm text-cream-300/70 mt-1">Build retainers or full invoices, preview the hosted page, and export the exact JSON/cURL payload.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="toggleApiPanel()" id="btn-toggle-api" class="px-4 py-2 rounded-xl bg-charcoal-800 hover:bg-charcoal-700 border border-charcoal-600 text-cream-100 text-xs font-semibold transition flex items-center gap-2">
+            <svg class="w-4 h-4 text-gold-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+            Square API Payload
+          </button>
+        </div>
+      </div>
+
+      <!-- Builder & Live Preview Split -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <!-- Left: Invoice Builder Form -->
+        <div class="xl:col-span-6 bg-charcoal-900 border border-charcoal-700/70 rounded-2xl p-5 sm:p-6 space-y-5">
+          <h3 class="font-serif text-xl text-cream-50">Invoice Builder</h3>
+
+          <!-- Select Existing Client -->
+          <div>
+            <label class="block text-xs font-medium text-cream-300/70 mb-1.5">Load from Clients CRM</label>
+            <select id="sq-client-select" onchange="loadClientIntoSquare()"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-charcoal-800 border border-charcoal-600/80 text-cream-100 text-sm focus:outline-none focus:border-gold-400">
+              <option value="">— Custom Client Details —</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-cream-300/70 mb-1">Client Name</label>
+              <input id="sq-name" type="text" placeholder="Elena & Marcus Vance" oninput="updateSquarePreview()"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-charcoal-800 border border-charcoal-600/80 text-cream-100 text-sm focus:outline-none focus:border-gold-400" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-cream-300/70 mb-1">Client Email</label>
+              <input id="sq-email" type="email" placeholder="elena@example.com" oninput="updateSquarePreview()"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-charcoal-800 border border-charcoal-600/80 text-cream-100 text-sm focus:outline-none focus:border-gold-400" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-cream-300/70 mb-1">Invoice Title</label>
+            <input id="sq-title" type="text" value="Photography Session Invoice" oninput="updateSquarePreview()"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-charcoal-800 border border-charcoal-600/80 text-cream-100 text-sm focus:outline-none focus:border-gold-400" />
+          </div>
+
+          <!-- Line Items -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-medium text-cream-300/70">Line Items</label>
+              <button type="button" onclick="addSquareLineItem()" class="text-xs font-semibold text-gold-400 hover:text-gold-300">+ Add Item</button>
+            </div>
+            <div id="sq-line-items" class="space-y-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Payment Schedule -->
+          <div class="p-4 rounded-xl bg-charcoal-800/70 border border-charcoal-700 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="text-xs font-semibold uppercase tracking-wider text-gold-400">Payment Schedule</label>
+              <div class="flex items-center gap-1 bg-charcoal-900 p-1 rounded-lg border border-charcoal-700">
+                <button type="button" id="sched-full-btn" onclick="setPaymentSchedule('full')" class="px-3 py-1 rounded-md text-xs font-medium transition">Full Payment</button>
+                <button type="button" id="sched-split-btn" onclick="setPaymentSchedule('split')" class="px-3 py-1 rounded-md text-xs font-medium transition">Retainer + Final</button>
+              </div>
+            </div>
+
+            <div id="sq-split-controls" class="grid grid-cols-1 sm:grid-cols-3 gap-3 hidden">
+              <div>
+                <label class="block text-[11px] text-cream-300/70 mb-1">Retainer %</label>
+                <input id="sq-retainer-pct" type="number" min="10" max="90" value="50" oninput="updateSquarePreview()"
+                  class="w-full px-3 py-2 rounded-lg bg-charcoal-900 border border-charcoal-600 text-cream-100 text-sm focus:outline-none focus:border-gold-400" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-cream-300/70 mb-1">Retainer Due</label>
+                <input id="sq-due-deposit" type="date" onchange="updateSquarePreview()"
+                  class="w-full px-3 py-2 rounded-lg bg-charcoal-900 border border-charcoal-600 text-cream-100 text-xs focus:outline-none focus:border-gold-400" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-cream-300/70 mb-1">Final Balance Due</label>
+                <input id="sq-due-final" type="date" onchange="updateSquarePreview()"
+                  class="w-full px-3 py-2 rounded-lg bg-charcoal-900 border border-charcoal-600 text-cream-100 text-xs focus:outline-none focus:border-gold-400" />
+              </div>
+            </div>
+
+            <div id="sq-full-controls" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] text-cream-300/70 mb-1">Due Date</label>
+                <input id="sq-due-full" type="date" onchange="updateSquarePreview()"
+                  class="w-full px-3 py-2 rounded-lg bg-charcoal-900 border border-charcoal-600 text-cream-100 text-xs focus:outline-none focus:border-gold-400" />
+              </div>
+              <div class="flex items-end pb-1">
+                <span class="text-xs text-cream-300/60">100% due via Square Hosted Checkout</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-3 pt-1">
+            <button onclick="saveSquareInvoice('Draft')" class="flex-1 px-4 py-3 rounded-xl bg-charcoal-800 hover:bg-charcoal-700 border border-charcoal-600 text-cream-100 font-semibold text-sm transition">
+              Save as Draft
+            </button>
+            <button onclick="saveSquareInvoice('Published')" class="flex-1 px-4 py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-charcoal-950 font-semibold text-sm transition shadow-lg shadow-gold-500/15">
+              Save as Published
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Live Hosted Square Invoice Preview -->
+        <div class="xl:col-span-6 space-y-4">
+          <div class="bg-cream-50 text-charcoal-950 rounded-2xl shadow-xl overflow-hidden border border-cream-200">
+            <!-- Square-style Header -->
+            <div class="bg-charcoal-950 text-cream-50 px-6 py-4 flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <div class="w-7 h-7 rounded-md bg-cream-50 text-charcoal-950 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2.5"></rect><rect x="8.5" y="8.5" width="7" height="7" rx="1"></rect></svg>
+                </div>
+                <span class="font-semibold text-sm tracking-tight">ShutterFlow Studio</span>
+              </div>
+              <span class="text-[11px] uppercase tracking-widest text-gold-400 font-semibold">Square Invoice</span>
+            </div>
+
+            <div class="p-6 space-y-5">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                <div>
+                  <h4 id="prev-title" class="font-serif text-xl font-semibold text-charcoal-950">Photography Session Invoice</h4>
+                  <p class="text-xs text-charcoal-600 mt-1">Billed to: <span id="prev-client" class="font-semibold text-charcoal-900">Client Name</span> (<span id="prev-email">email@example.com</span>)</p>
+                </div>
+                <div class="text-left sm:text-right">
+                  <p class="text-[11px] uppercase tracking-wider text-charcoal-600">Total Amount</p>
+                  <p id="prev-total" class="text-2xl font-bold text-charcoal-950">$0.00</p>
+                </div>
+              </div>
+
+              <div class="border-t border-cream-200 pt-4 space-y-2" id="prev-items">
+                <!-- Populated by JS -->
+              </div>
+
+              <div class="bg-cream-100 rounded-xl p-4 space-y-2 border border-cream-200" id="prev-schedule">
+                <!-- Populated by JS -->
+              </div>
+
+              <div class="flex items-center justify-between pt-2">
+                <span class="text-[11px] text-charcoal-600">Secured by Square • Card / Apple Pay / ACH</span>
+                <span class="px-4 py-2 rounded-lg bg-charcoal-950 text-cream-50 text-xs font-semibold">Pay Invoice</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Toggleable Square API Payload Panel -->
+          <div id="square-api-panel" class="hidden bg-charcoal-900 border border-gold-500/30 rounded-2xl overflow-hidden">
+            <div class="px-4 py-3 bg-charcoal-800 border-b border-charcoal-700 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <button onclick="setApiTab('json')" id="api-tab-json" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-gold-500 text-charcoal-950">POST /v2/invoices JSON</button>
+                <button onclick="setApiTab('curl')" id="api-tab-curl" class="px-2.5 py-1 rounded-md text-xs font-semibold text-cream-300/70 hover:text-cream-100">cURL</button>
+              </div>
+              <button onclick="copyApiPayload()" class="px-3 py-1 rounded-lg bg-charcoal-900 hover:bg-charcoal-700 border border-charcoal-600 text-xs font-medium text-gold-400 transition">Copy Payload</button>
+            </div>
+            <pre id="square-api-code" class="p-4 text-[11px] leading-relaxed text-emerald-300/95 overflow-x-auto max-h-80 font-mono"></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Saved Draft / Sent Invoices List -->
+      <div class="bg-charcoal-900 border border-charcoal-700/70 rounded-2xl p-5 sm:p-6">
+        <h3 class="font-serif text-xl text-cream-50 mb-4">Sent & Draft Invoices</h3>
+        <div id="saved-invoices-list" class="space-y-3">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav id="mobile-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-charcoal-900/95 backdrop-blur-md border-t border-charcoal-700/80 px-2 py-2 flex items-center justify-around">
+    <!-- Populated by JS -->
+  </nav>
+
+  <!-- ==================== SHOT LIST SLIDE-OVER DRAWER ==================== -->
+  <div id="shotlist-drawer" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/60 backdrop-blur-xs" onclick="closeShotListDrawer()"></div>
+    <div class="absolute inset-y-0 right-0 w-full max-w-md bg-charcoal-900 border-l border-charcoal-700 flex flex-col shadow-2xl">
+      <div class="p-5 border-b border-charcoal-700 flex items-center justify-between">
+        <div>
+          <h3 class="font-serif text-xl text-cream-50">Current Shot List</h3>
+          <p class="text-xs text-cream-300/60 mt-0.5" id="drawer-shotlist-stats">0 poses saved</p>
+        </div>
+        <button onclick="closeShotListDrawer()" class="p-2 rounded-lg hover:bg-charcoal-800 text-cream-300/80">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      <div id="shotlist-drawer-items" class="flex-1 overflow-y-auto p-5 space-y-3">
+        <!-- Populated by JS -->
+      </div>
+      <div class="p-4 border-t border-charcoal-700 flex items-center justify-between gap-2">
+        <button onclick="resetShotListChecks()" class="px-3 py-2 rounded-xl bg-charcoal-800 hover:bg-charcoal-700 text-xs font-medium text-cream-200 transition">Uncheck All</button>
+        <button onclick="clearShotList()" class="px-3 py-2 rounded-xl bg-red-950/50 hover:bg-red-900/60 border border-red-800/50 text-xs font-medium text-red-300 transition">Clear List</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADD / EDIT CLIENT MODAL ==================== -->
+  <div id="client-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/70 backdrop-blur-xs" onclick="closeClientModal()"></div>
+    <div class="relative w-full max-w-lg bg-charcoal-900 border border-charcoal-700 rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-6 py-4 border-b border-charcoal-700 flex items-center justify-between">
+        <h3 id="client-modal-title" class="font-serif text-xl text-cream-50">Add New Client</h3>
+        <button onclick="closeClientModal()" class="p-1.5 rounded-lg hover:bg-charcoal-800 text-cream-300/70">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      <form onsubmit="saveClientForm(event)" class="p-6 space-y-4 overflow-y-auto">
+        <input type="hidden" id="cm-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-cream-300/70 mb-1">Client Name *</label>
+            <input id="cm-name" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-charcoal-800 border border-charcoal-600 text-cream-100 text-sm focus:outline-none focus:border-gold-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-cream-300/70 mb-1">Email *</label>
+            <input id="cm-email" type="email" required class="w-full px-3.5 py-2.5 rounded-xl bg-charcoal-800 border border-charcoal-600 text-cream-100 text-sm focus:outline-none focus:border-gold-400" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-cream-300/70 mb-1">Phone</label>
+            <input id="cm-phone" type="text" placeholder="(512) 555-0192" class="w-full px-3.5 py-2.5 rounded-xl bg-charcoal-800 border border-charcoal-600 text-cream-100 text-sm focus:outline-none focus:border-gold-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-cream-300/70 mb-1">Pipeline Status</label>
+            <select id="cm-status" class="w-full px-3.5 py-2.5 rounded-xl bg-charcoal-800 border border-charcoal-600 text-cream-100 text-sm focus:outline-none focus:border-gold-400">
+              <option value="Inquiry">Inquiry</option>
+              <option value="Proposal Sent">Proposal Sent</option>
+              <option value="Deposit Paid">Deposit Paid</option>
+              <option value="Shot">Shot</option>
+              <option value="Editing">Editing</option>
+              <option value="Delivered">Delivered</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-cream-300/70 mb-1">Package</label>
+            <input id="cm-package" type="text" placeholder="Golden Hour Couples" class="w-full px-3.5 py-2.5 rounded-xl bg-charcoal-800 border border-charcoal-600 text-cream-100 text-sm focus:outline-none focus:border-gold-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-cream-300/70 mb-1">Package Price ($)</label>
+            <input id="cm-price" type="number" min="0" step="1" placeholder="650" class="w-full px-3.5 py-2.5 rounded-xl bg-charcoal-800 border border-charcoal-600 text-cream-100 text-sm focus:outline-none focus:border-gold-400" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-cream-300/70 mb-1">Shoot Date</label>
+            <input id="cm-date" type="date" class="w-full px-3.5 py-2.5 rounded-xl bg-charcoal-800 border border-charcoal-600 text-cream-100 text-sm focus:outline-none focus:border-gold-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-cream-300/70 mb-1">Location</label>
+            <input id="cm-location" type="text" placeholder="Landa Park, New Braunfels" class="w-full px-3.5 py-2.5 rounded-xl bg-charcoal-800 border border-charcoal-600 text-cream-100 text-sm focus:outline-none focus:border-gold-400" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-cream-300/70 mb-1">Gallery URL</label>
+          <input id="cm-gallery" type="url" placeholder="https://gallery.example.com/..." class="w-full px-3.5 py-2.5 rounded-xl bg-charcoal-800 border border-charcoal-600 text-cream-100 text-sm focus:outline-none focus:border-gold-400" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-cream-300/70 mb-1">Notes</label>
+          <textarea id="cm-notes" rows="2" placeholder="Outfit colors, dog coming, lighting notes..." class="w-full px-3.5 py-2.5 rounded-xl bg-charcoal-800 border border-charcoal-600 text-cream-100 text-sm focus:outline-none focus:border-gold-400"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeClientModal()" class="px-4 py-2.5 rounded-xl bg-charcoal-800 hover:bg-charcoal-700 text-cream-200 text-sm font-medium">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-charcoal-950 text-sm font-semibold">Save Client</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // ---------- STORAGE KEYS ----------
+    const STORAGE_KEYS = {
+      clients: 'shutterflow_clients_v1',
+      shotList: 'shutterflow_shotlist_v1',
+      checklist: 'shutterflow_checklist_v1',
+      invoices: 'shutterflow_invoices_v1',
+    };
+
+    // ---------- DEFAULT DATA ----------
+    const DEFAULT_POSES = [
+      { id: 'p1', category: 'Couples', title: 'Drunk Walk', cue: 'Hold hands and walk straight toward me like you just left a party. Bump hips on every third step and look at each other, not the camera.', tag: 'Movement' },
+      { id: 'p2', category: 'Couples', title: 'Forehead & Breath', cue: 'Bring your foreheads together, close your eyes, and take one slow deep breath in. Whisper the first thing you noticed about each other.', tag: 'Intimate' },
+      { id: 'p3', category: 'Couples', title: 'Over-the-Shoulder Pull', cue: 'Stand behind her, wrap both arms around her waist, and pull her back gently. Have her drop her chin toward her shoulder and smile.', tag: 'Editorial' },
+      { id: 'p4', category: 'Couples', title: 'Pocket Hug & Sway', cue: 'Stand chest to chest in the golden light. Slow sway side to side with no music while keeping your hands tucked in each other’s pockets.', tag: 'Candid' },
+      { id: 'p5', category: 'Family', title: 'The Group Snuggle', cue: 'Get as close as possible like you’re all trying to fit into one photo booth frame. On the count of three, everybody kiss the person to your left.', tag: 'Warm' },
+      { id: 'p6', category: 'Family', title: 'Airplane / Shoulder Run', cue: 'Have parents swing the little one between them while walking forward. Shoot fast shutter speed to freeze the genuine laughs.', tag: 'Action' },
+      { id: 'p7', category: 'Family', title: 'Tickle Whisper', cue: 'Parents lean in and whisper something silly in the kids’ ears at the exact same time. Capture the split-second reaction before they look up.', tag: 'Playful' },
+      { id: 'p8', category: 'Seniors', title: 'Walking Glance Back', cue: 'Walk slowly away along the path, brush your hair back with one hand, and glance back over your shoulder like someone just called your name.', tag: 'Natural' },
+      { id: 'p9', category: 'Seniors', title: 'Seated Lean & Chin Rest', cue: 'Sit on the steps with elbows on your knees, lean slightly forward toward the lens, and give a relaxed soft smile.', tag: 'Classic' },
+      { id: 'p10', category: 'Seniors', title: 'Jacket Toss', cue: 'Slip your jacket halfway off one shoulder, look down at your shoes with a smirk, then lift your eyes straight to the lens.', tag: 'Editorial' },
+      { id: 'p11', category: 'Maternity', title: 'Belly Cradle & Downward Gaze', cue: 'Place one hand on top of your bump and one below. Shift your weight to your back hip and look softly down at the baby.', tag: 'Timeless' },
+      { id: 'p12', category: 'Maternity', title: 'Partner Back-Embrace', cue: 'Have your partner stand behind you with both hands resting gently over your belly. Close your eyes and lean your head back on their chest.', tag: 'Intimate' },
+      { id: 'p13', category: 'Maternity', title: 'Flowing Dress Sway', cue: 'Hold the edge of your dress gently and sway side to side to catch the breeze while backlighting through the fabric.', tag: 'Golden Hour' },
+      { id: 'p14', category: 'Solo/Portraits', title: 'Hands in Motion', cue: 'Keep your shoulders angled 45 degrees from the camera. Lightly adjust your earring, collar, or hair to keep your hands natural and relaxed.', tag: 'Editorial' },
+      { id: 'p15', category: 'Solo/Portraits', title: 'Eye-Close Reveal', cue: 'Close your eyes for three seconds to reset your expression. On "open," look straight into the lens with a relaxed jaw.', tag: 'Portrait' },
+      { id: 'p16', category: 'Solo/Portraits', title: 'Wall Lean Profile', cue: 'Rest one shoulder gently against the wall, cross your ankles, and turn your chin toward the softest side light.', tag: 'Moody' },
+      { id: 'p17', category: 'Branding', title: 'Laptop / Coffee Candid', cue: 'Look down at your notebook or coffee mug as if mid-thought, then briefly look up as if greeting a client walking in.', tag: 'Lifestyle' },
+      { id: 'p18', category: 'Branding', title: 'Confident Desk Lean', cue: 'Lean slightly over the edge of the table with relaxed wrists, open posture, and a warm welcoming smile.', tag: 'Professional' },
+    ];
+
+    const DEFAULT_CLIENTS = [
+      {
+        id: 'c1',
+        name: 'Elena & Marcus Vance',
+        email: 'elena.vance@example.com',
+        phone: '(512) 555-0184',
+        package: 'Golden Hour Couples Session',
+        date: addDaysISO(6),
+        location: 'Landa Park, New Braunfels',
+        price: 650,
+        status: 'Deposit Paid',
+        galleryUrl: '',
+        notes: 'Warm neutral outfits. Bring blankets for the dock.'
+      },
+      {
+        id: 'c2',
+        name: 'Camila Reyes',
+        email: 'camila.reyes@example.com',
+        phone: '(210) 555-0149',
+        package: 'Senior Editorial Portrait',
+        date: addDaysISO(14),
+        location: 'Downtown Historic District',
+        price: 525,
+        status: 'Proposal Sent',
+        galleryUrl: '',
+        notes: '2 outfit changes + cap & gown for last 15 mins.'
+      },
+      {
+        id: 'c3',
+        name: 'Jordan & Tessa Brooks',
+        email: 'tessa.brooks@example.com',
+        phone: '(830) 555-0122',
+        package: 'Maternity Full Collection',
+        date: addDaysISO(-4),
+        location: 'Canyon Lake Overlook',
+        price: 780,
+        status: 'Editing',
+        galleryUrl: 'https://placehold.co/600x400/22201d/e2b561?text=Brooks+Gallery+Preview',
+        notes: 'Sneak peeks sent. Full gallery due next Friday.'
+      }
+    ];
+
+    const DEFAULT_CHECKLIST = [
+      { id: 'g1', text: 'Camera body + backup body', checked: true },
+      { id: 'g2', text: '24-70mm f/2.8 lens', checked: true },
+      { id: 'g3', text: '85mm f/1.4 portrait lens', checked: false },
+      { id: 'g4', text: 'Extra batteries (fully charged)', checked: false },
+      { id: 'g5', text: 'Dual formatted SD cards', checked: true },
+      { id: 'g6', text: '5-in-1 Reflector / Diffuser', checked: false },
+      { id: 'g7', text: 'Neutral blanket for seated poses', checked: false },
+      { id: 'g8', text: 'Lens cloth & blower', checked: false },
+    ];
+
+    const DEFAULT_INVOICES = [
+      {
+        id: 'inv-1001',
+        clientId: 'c1',
+        clientName: 'Elena & Marcus Vance',
+        clientEmail: 'elena.vance@example.com',
+        title: 'Golden Hour Couples Session',
+        total: 650,
+        schedule: 'split',
+        retainerPct: 50,
+        dueDate: addDaysISO(6),
+        status: 'Deposit Paid',
+        createdAt: new Date().toISOString()
+      },
+      {
+        id: 'inv-1002',
+        clientId: 'c2',
+        clientName: 'Camila Reyes',
+        clientEmail: 'camila.reyes@example.com',
+        title: 'Senior Editorial Portrait',
+        total: 525,
+        schedule: 'split',
+        retainerPct: 50,
+        dueDate: addDaysISO(14),
+        status: 'Published',
+        createdAt: new Date().toISOString()
+      }
+    ];
+
+    // ---------- STATE ----------
+    let state = {
+      activeTab: 'dashboard',
+      poseCategory: 'All',
+      crmFilter: 'All',
+      paymentSchedule: 'split',
+      apiTab: 'json',
+      clients: loadStorage(STORAGE_KEYS.clients, DEFAULT_CLIENTS),
+      shotList: loadStorage(STORAGE_KEYS.shotList, [{ id: 'p1', checked: false }, { id: 'p2', checked: false }]),
+      checklist: loadStorage(STORAGE_KEYS.checklist, DEFAULT_CHECKLIST),
+      invoices: loadStorage(STORAGE_KEYS.invoices, DEFAULT_INVOICES),
+      lineItems: [
+        { name: 'Photography Package', qty: 1, price: 650 },
+        { name: 'Travel Fee', qty: 1, price: 0 }
+      ]
+    };
+
+    const NAV_ITEMS = [
+      { id: 'dashboard', label: 'Dashboard', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>' },
+      { id: 'posing', label: 'Posing', fullLabel: 'Posing & Prompts', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>' },
+      { id: 'planner', label: 'Planner', fullLabel: 'Planner & Sun', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>' },
+      { id: 'clients', label: 'Clients', fullLabel: 'Clients (CRM)', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path>' },
+      { id: 'square', label: 'Square', fullLabel: 'Square Invoicing', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>' },
+    ];
+
+    const CRM_STAGES = ['Inquiry', 'Proposal Sent', 'Deposit Paid', 'Shot', 'Editing', 'Delivered'];
+    const POSE_CATEGORIES = ['All', 'Favorites', 'Couples', 'Family', 'Seniors', 'Maternity', 'Solo/Portraits', 'Branding'];
+
+    // ---------- HELPERS ----------
+    function loadStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function saveStorage(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+        // Ignore quota errors
+      }
+    }
+
+    function addDaysISO(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d.toISOString().split('T')[0];
+    }
+
+    function formatMoney(num) {
+      return '$' + Number(num || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function formatShortDate(iso) {
+      if (!iso) return 'TBD';
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[s]);
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto px-4 py-2.5 rounded-xl bg-charcoal-800 border border-gold-400/40 text-cream-50 text-xs font-medium shadow-xl flex items-center gap-2 transition-all duration-300';
+      el.innerHTML = `<span class="w-2 h-2 rounded-full bg-gold-400"></span><span>${escapeHtml(msg)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2600);
+    }
+
+    // ---------- NAVIGATION ----------
+    function renderNav() {
+      const desktopNav = document.getElementById('desktop-nav');
+      const mobileNav = document.getElementById('mobile-nav');
+
+      desktopNav.innerHTML = NAV_ITEMS.map(item => {
+        const active = state.activeTab === item.id;
+        return `
+          <button onclick="switchTab('${item.id}')" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition ${
+            active ? 'bg-gold-500/15 text-gold-400 border border-gold-500/30' : 'text-cream-300/75 hover:bg-charcoal-800 hover:text-cream-50 border border-transparent'
+          }">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">${item.icon}</svg>
+            <span>${item.fullLabel || item.label}</span>
+          </button>`;
+      }).join('');
+
+      mobileNav.innerHTML = NAV_ITEMS.map(item => {
+        const active = state.activeTab === item.id;
+        return `
+          <button onclick="switchTab('${item.id}')" class="flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl transition ${
+            active ? 'text-gold-400' : 'text-cream-300/60'
+          }">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="${active ? '2.2' : '1.8'}" viewBox="0 0 24 24">${item.icon}</svg>
+            <span class="text-[10px] font-medium">${item.label}</span>
+          </button>`;
+      }).join('');
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      document.querySelectorAll('.tab-pane').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+      renderNav();
+      if (tabId === 'dashboard') renderDashboard();
+      if (tabId === 'posing') renderPoses();
+      if (tabId === 'planner') { calculateAndRenderSun(); renderChecklist(); }
+      if (tabId === 'clients') renderClients();
+      if (tabId === 'square') { populateSquareClientSelect(); renderSquareLineItems(); updateSquarePreview(); renderSavedInvoices(); }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ---------- BADGE STYLES ----------
+    function getStatusBadgeClass(status) {
+      const map = {
+        'Inquiry': 'bg-slate-500/20 text-slate-300 border-slate-500/30',
+        'Proposal Sent': 'bg-blue-500/20 text-blue-300 border-blue-500/30',
+        'Deposit Paid': 'bg-gold-500/20 text-gold-400 border-gold-500/30',
+        'Shot': 'bg-purple-500/20 text-purple-300 border-purple-500/30',
+        'Editing': 'bg-amber-500/20 text-amber-300 border-amber-500/30',
+        'Delivered': 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+        'Draft': 'bg-charcoal-700 text-cream-300 border-charcoal-600',
+        'Published': 'bg-gold-500/20 text-gold-400 border-gold-500/30',
+        'Paid': 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+      };
+      return map[status] || 'bg-charcoal-700 text-cream-200 border-charcoal-600';
+    }
+
+    // ---------- DASHBOARD ----------
+    function renderDashboard() {
+      const today = new Date();
+      document.getElementById('dashboard-date-line').textContent =
+        today.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+
+      const activeClients = state.clients.filter(c => c.status !== 'Delivered');
+      const todayISO = today.toISOString().split('T')[0];
+      const upcoming = state.clients
+        .filter(c => c.date && c.date >= todayISO && c.status !== 'Delivered')
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      const pendingInvoices = state.invoices.filter(i => i.status !== 'Paid');
+      const pendingBalance = pendingInvoices.reduce((sum, inv) => {
+        if (inv.status === 'Deposit Paid' && inv.schedule === 'split') {
+          return sum + inv.total * (1 - (inv.retainerPct || 50) / 100);
+        }
+        return sum + Number(inv.total || 0);
+      }, 0);
+
+      document.getElementById('stat-active-clients').textContent = activeClients.length;
+      document.getElementById('stat-upcoming-shoots').textContent = upcoming.length;
+      document.getElementById('stat-pending-balance').textContent = formatMoney(pendingBalance).replace('.00', '');
+      document.getElementById('stat-pending-count').textContent = `${pendingInvoices.length} open invoice${pendingInvoices.length === 1 ? '' : 's'}`;
+
+      // Upcoming Shoots
+      const upContainer = document.getElementById('dashboard-upcoming-list');
+      if (upcoming.length === 0) {
+        upContainer.innerHTML = `<div class="p-6 rounded-xl bg-charcoal-800/50 border border-dashed border-charcoal-600 text-center text-sm text-cream-300/60">No upcoming shoots scheduled yet. Add a client to get started!</div>`;
+      } else {
+        upContainer.innerHTML = upcoming.slice(0, 4).map(c => `
+          <div class="p-4 rounded-xl bg-charcoal-800/70 border border-charcoal-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h4 class="font-semibold text-cream-50 text-sm">${escapeHtml(c.name)}</h4>
+                <span class="px-2 py-0.5 text-[10px] font-semibold rounded-full border ${getStatusBadgeClass(c.status)}">${escapeHtml(c.status)}</span>
+              </div>
+              <p class="text-xs text-cream-300/70 mt-1">${escapeHtml(c.package)} • ${escapeHtml(c.location || 'Location TBD')}</p>
+            </div>
+            <div class="flex sm:flex-col items-center sm:items-end justify-between gap-1 shrink-0">
+              <span class="text-xs font-semibold text-gold-400">${formatShortDate(c.date)}</span>
+              <button onclick="sendClientToSquare('${c.id}')" class="text-[11px] font-medium text-cream-300/70 hover:text-cream-50 underline underline-offset-2">Invoice →</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Pending Invoices
+      const invContainer = document.getElementById('dashboard-invoices-list');
+      if (pendingInvoices.length === 0) {
+        invContainer.innerHTML = `<div class="p-6 rounded-xl bg-charcoal-800/50 border border-dashed border-charcoal-600 text-center text-sm text-cream-300/60">All caught up! No pending invoices.</div>`;
+      } else {
+        invContainer.innerHTML = pendingInvoices.slice(0, 4).map(inv => `
+          <div class="p-3.5 rounded-xl bg-charcoal-800/70 border border-charcoal-700/80 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-sm font-medium text-cream-50 truncate">${escapeHtml(inv.clientName)}</p>
+              <span class="inline-block mt-1 px-2 py-0.5 text-[10px] font-semibold rounded-full border ${getStatusBadgeClass(inv.status)}">${escapeHtml(inv.status)}</span>
+            </div>
+            <div class="text-right shrink-0">
+              <p class="text-sm font-bold text-cream-50">${formatMoney(inv.total)}</p>
+              <p class="text-[10px] text-cream-300/50">${inv.schedule === 'split' ? inv.retainerPct + '% retainer' : 'Full'}</p>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Dashboard Golden Hour snippet
+      const sun = computeSolarTimes(todayISO, 29.7030, -98.1245, -6);
+      document.getElementById('dashboard-golden-window').textContent = `${sun.goldenEveStart} – ${sun.sunset}`;
+    }
+
+    // ---------- POSING & PROMPTS ----------
+    function updateShotListBadges() {
+      const count = state.shotList.length;
+      document.getElementById('sidebar-shotlist-badge').textContent = count;
+      document.getElementById('mobile-shotlist-badge').textContent = count;
+      const pCount = document.getElementById('posing-shotlist-count');
+      if (pCount) pCount.textContent = count;
+    }
+
+    function renderPoses() {
+      const catEl = document.getElementById('pose-categories');
+      catEl.innerHTML = POSE_CATEGORIES.map(cat => {
+        const active = state.poseCategory === cat;
+        return `<button onclick="setPoseCategory('${cat}')" class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition border ${
+          active ? 'bg-gold-500 text-charcoal-950 border-gold-500 font-semibold' : 'bg-charcoal-900 text-cream-300/80 border-charcoal-700 hover:border-charcoal-500'
+        }">${cat}</button>`;
+      }).join('');
+
+      const q = (document.getElementById('pose-search')?.value || '').toLowerCase().trim();
+      const favIds = new Set(state.shotList.map(s => s.id));
+
+      const filtered = DEFAULT_POSES.filter(p => {
+        const matchCat = state.poseCategory === 'All'
+          || (state.poseCategory === 'Favorites' ? favIds.has(p.id) : p.category === state.poseCategory);
+        const matchQ = !q || p.title.toLowerCase().includes(q) || p.cue.toLowerCase().includes(q) || p.tag.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      const grid = document.getElementById('poses-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full p-8 rounded-2xl bg-charcoal-900 border border-dashed border-charcoal-700 text-center text-sm text-cream-300/60">No poses match your filter.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const saved = favIds.has(p.id);
+        return `
+          <div class="bg-cream-50 text-charcoal-950 rounded-2xl p-5 flex flex-col justify-between shadow-sm border border-cream-200/80">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-2.5 py-0.5 rounded-full bg-charcoal-950/8 text-charcoal-800 text-[11px] font-semibold">${escapeHtml(p.category)}</span>
+                <span class="text-[11px] font-medium text-gold-600">${escapeHtml(p.tag)}</span>
+              </div>
+              <h4 class="font-serif text-lg font-semibold text-charcoal-950">${escapeHtml(p.title)}</h4>
+              <p class="text-sm text-charcoal-700/90 mt-2 leading-relaxed">“${escapeHtml(p.cue)}”</p>
+            </div>
+            <div class="pt-4 mt-4 border-t border-cream-200 flex items-center justify-between">
+              <button onclick="togglePoseInShotList('${p.id}')" class="w-full py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2 ${
+                saved ? 'bg-charcoal-950 text-gold-400' : 'bg-cream-200/80 hover:bg-cream-300/70 text-charcoal-900'
+              }">
+                <svg class="w-4 h-4" fill="${saved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
+                ${saved ? 'In Shot List' : 'Add to Shot List'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      updateShotListBadges();
+    }
+
+    function setPoseCategory(cat) {
+      state.poseCategory = cat;
+      renderPoses();
+    }
+
+    function togglePoseInShotList(poseId) {
+      const idx = state.shotList.findIndex(s => s.id === poseId);
+      if (idx >= 0) {
+        state.shotList.splice(idx, 1);
+        showToast('Removed from shot list');
+      } else {
+        state.shotList.push({ id: poseId, checked: false });
+        showToast('Added to shot list');
+      }
+      saveStorage(STORAGE_KEYS.shotList, state.shotList);
+      updateShotListBadges();
+      renderPoses();
+      renderShotListDrawer();
+    }
+
+    // ---------- SHOT LIST DRAWER ----------
+    function openShotListDrawer() {
+      renderShotListDrawer();
+      document.getElementById('shotlist-drawer').classList.remove('hidden');
+    }
+
+    function closeShotListDrawer() {
+      document.getElementById('shotlist-drawer').classList.add('hidden');
+    }
+
+    function renderShotListDrawer() {
+      const container = document.getElementById('shotlist-drawer-items');
+      const doneCount = state.shotList.filter(s => s.checked).length;
+      document.getElementById('drawer-shotlist-stats').textContent = `${doneCount} of ${state.shotList.length} completed`;
+
+      if (state.shotList.length === 0) {
+        container.innerHTML = `<div class="p-8 rounded-2xl border border-dashed border-charcoal-700 text-center text-sm text-cream-300/60">Your shot list is empty. Tap "Add to Shot List" on any pose card to build your live shoot guide.</div>`;
+        return;
+      }
+
+      container.innerHTML = state.shotList.map(entry => {
+        const p = DEFAULT_POSES.find(x => x.id === entry.id);
+        if (!p) return '';
+        return `
+          <div class="p-4 rounded-xl border transition ${entry.checked ? 'bg-charcoal-800/40 border-charcoal-700/60 opacity-65' : 'bg-charcoal-800 border-charcoal-600/80'}">
+            <div class="flex items-start gap-3">
+              <button onclick="toggleShotListCheck('${p.id}')" class="mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${
+                entry.checked ? 'bg-gold-500 border-gold-500 text-charcoal-950' : 'border-cream-300/40 hover:border-gold-400'
+              }">
+                ${entry.checked ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>' : ''}
+              </button>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <p class="font-semibold text-sm text-cream-50 ${entry.checked ? 'line-through' : ''}">${escapeHtml(p.title)}</p>
+                  <button onclick="togglePoseInShotList('${p.id}')" class="text-cream-300/40 hover:text-red-400 text-xs">Remove</button>
+                </div>
+                <p class="text-[11px] text-gold-400 mt-0.5">${escapeHtml(p.category)} • ${escapeHtml(p.tag)}</p>
+                <p class="text-xs text-cream-300/75 mt-1.5 leading-relaxed">${escapeHtml(p.cue)}</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleShotListCheck(poseId) {
+      const item = state.shotList.find(s => s.id === poseId);
+      if (item) {
+        item.checked = !item.checked;
+        saveStorage(STORAGE_KEYS.shotList, state.shotList);
+        renderShotListDrawer();
+      }
+    }
+
+    function resetShotListChecks() {
+      state.shotList.forEach(s => s.checked = false);
+      saveStorage(STORAGE_KEYS.shotList, state.shotList);
+      renderShotListDrawer();
+    }
+
+    function clearShotList() {
+      state.shotList = [];
+      saveStorage(STORAGE_KEYS.shotList, state.shotList);
+      updateShotListBadges();
+      renderPoses();
+      renderShotListDrawer();
+      showToast('Shot list cleared');
+    }
+
+    // ---------- PLANNER & SOLAR MATH ----------
+    function computeSolarTimes(dateStr, lat, lng, tzOffsetHours) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const date = new Date(Date.UTC(y, m - 1, d));
+      const start = new Date(Date.UTC(y, 0, 0));
+      const dayOfYear = Math.floor((date - start) / 86400000);
+
+      const rad = Math.PI / 180;
+      const deg = 180 / Math.PI;
+      const gamma = (2 * Math.PI / 365) * (dayOfYear - 1);
+
+      const eqTime = 229.18 * (0.000075 + 0.001868 * Math.cos(gamma) - 0.032077 * Math.sin(gamma) - 0.014615 * Math.cos(2 * gamma) - 0.040849 * Math.sin(2 * gamma));
+      const decl = 0.006918 - 0.399912 * Math.cos(gamma) + 0.070257 * Math.sin(gamma) - 0.006758 * Math.cos(2 * gamma) + 0.000907 * Math.sin(2 * gamma) - 0.002697 * Math.cos(3 * gamma) + 0.00148 * Math.sin(3 * gamma);
+
+      function calcHourAngle(zenithDeg) {
+        const cosH = (Math.cos(zenithDeg * rad) / (Math.cos(lat * rad) * Math.cos(decl))) - Math.tan(lat * rad) * Math.tan(decl);
+        if (cosH > 1 || cosH < -1) return null;
+        return Math.acos(cosH) * deg;
+      }
+
+      function fmtMinutes(minUTC) {
+        if (minUTC === null) return '—';
+        let local = minUTC + tzOffsetHours * 60;
+        while (local < 0) local += 1440;
+        while (local >= 1440) local -= 1440;
+        let h = Math.floor(local / 60);
+        const mins = Math.round(local % 60);
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        h = h % 12 || 12;
+        return `${h}:${String(mins).padStart(2, '0')} ${ampm}`;
+      }
+
+      const haSun = calcHourAngle(90.833);
+      const haGold = calcHourAngle(84.0); // ~6° above horizon
+      const haBlue = calcHourAngle(96.0); // Civil twilight end (~6° below)
+
+      const sunriseUTC = haSun ? 720 - 4 * (lng + haSun) - eqTime : null;
+      const sunsetUTC = haSun ? 720 - 4 * (lng - haSun) - eqTime : null;
+      const goldMornEndUTC = haGold ? 720 - 4 * (lng + haGold) - eqTime : null;
+      const goldEveStartUTC = haGold ? 720 - 4 * (lng - haGold) - eqTime : null;
+      const blueEndUTC = haBlue ? 720 - 4 * (lng - haBlue) - eqTime : null;
+
+      return {
+        sunrise: fmtMinutes(sunriseUTC),
+        goldenMornEnd: fmtMinutes(goldMornEndUTC),
+        goldenEveStart: fmtMinutes(goldEveStartUTC),
+        sunset: fmtMinutes(sunsetUTC),
+        blueEnd: fmtMinutes(blueEndUTC),
+      };
+    }
+
+    function applySunPreset() {
+      const val = document.getElementById('sun-preset').value;
+      if (val === 'custom') return;
+      const [lat, lng, , , tz] = val.split(',');
+      document.getElementById('sun-lat').value = lat;
+      document.getElementById('sun-lng').value = lng;
+      document.getElementById('sun-tz').value = val.split(',').pop();
+      calculateAndRenderSun();
+    }
+
+    function setSunCustom() {
+      document.getElementById('sun-preset').value = 'custom';
+      calculateAndRenderSun();
+    }
+
+    function calculateAndRenderSun() {
+      const dateInput = document.getElementById('sun-date');
+      if (!dateInput.value) dateInput.value = new Date().toISOString().split('T')[0];
+
+      const lat = parseFloat(document.getElementById('sun-lat').value) || 29.7030;
+      const lng = parseFloat(document.getElementById('sun-lng').value) || -98.1245;
+      const tz = parseFloat(document.getElementById('sun-tz').value) || -6;
+
+      const res = computeSolarTimes(dateInput.value, lat, lng, tz);
+      document.getElementById('sun-results').innerHTML = `
+        <div class="p-4 rounded-xl bg-charcoal-800/80 border border-charcoal-700">
+          <p class="text-[11px] uppercase tracking-wider text-cream-300/60">Sunrise</p>
+          <p class="text-xl font-bold text-cream-50 mt-1">${res.sunrise}</p>
+        </div>
+        <div class="p-4 rounded-xl bg-amber-950/35 border border-gold-500/35">
+          <p class="text-[11px] uppercase tracking-wider text-gold-400">Morning Golden Hour</p>
+          <p class="text-lg font-bold text-cream-50 mt-1">${res.sunrise} – ${res.goldenMornEnd}</p>
+        </div>
+        <div class="p-4 rounded-xl bg-amber-950/50 border border-gold-400/50">
+          <p class="text-[11px] uppercase tracking-wider text-gold-400">Evening Golden Hour</p>
+          <p class="text-lg font-bold text-cream-50 mt-1">${res.goldenEveStart} – ${res.sunset}</p>
+        </div>
+        <div class="p-4 rounded-xl bg-indigo-950/40 border border-indigo-400/30">
+          <p class="text-[11px] uppercase tracking-wider text-indigo-300">Sunset & Blue Hour</p>
+          <p class="text-lg font-bold text-cream-50 mt-1">${res.sunset} – ${res.blueEnd}</p>
+        </div>
+      `;
+    }
+
+    // ---------- GEAR CHECKLIST ----------
+    function renderChecklist() {
+      const container = document.getElementById('checklist-items');
+      const done = state.checklist.filter(i => i.checked).length;
+      const total = state.checklist.length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById('checklist-progress-text').textContent = `${done} of ${total} packed`;
+      document.getElementById('checklist-progress-bar').style.width = `${pct}%`;
+
+      container.innerHTML = state.checklist.map(item => `
+        <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-charcoal-800/70 border border-charcoal-700/80">
+          <label class="flex items-center gap-3 flex-1 cursor-pointer min-w-0">
+            <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleChecklistItem('${item.id}')"
+              class="w-4 h-4 accent-amber-500 rounded cursor-pointer shrink-0" />
+            <span class="text-sm truncate ${item.checked ? 'line-through text-cream-300/45' : 'text-cream-100'}">${escapeHtml(item.text)}</span>
+          </label>
+          <button onclick="deleteChecklistItem('${item.id}')" class="text-cream-300/35 hover:text-red-400 p-1 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function addChecklistItem(e) {
+      e.preventDefault();
+      const input = document.getElementById('new-checklist-item');
+      const text = input.value.trim();
+      if (!text) return;
+      state.checklist.push({ id: 'g-' + Date.now(), text, checked: false });
+      saveStorage(STORAGE_KEYS.checklist, state.checklist);
+      input.value = '';
+      renderChecklist();
+    }
+
+    function toggleChecklistItem(id) {
+      const item = state.checklist.find(i => i.id === id);
+      if (item) item.checked = !item.checked;
+      saveStorage(STORAGE_KEYS.checklist, state.checklist);
+      renderChecklist();
+    }
+
+    function deleteChecklistItem(id) {
+      state.checklist = state.checklist.filter(i => i.id !== id);
+      saveStorage(STORAGE_KEYS.checklist, state.checklist);
+      renderChecklist();
+    }
+
+    function resetChecklistChecks() {
+      state.checklist.forEach(i => i.checked = false);
+      saveStorage(STORAGE_KEYS.checklist, state.checklist);
+      renderChecklist();
+      showToast('Checklist reset');
+    }
+
+    // ---------- CLIENTS CRM ----------
+    function renderClients() {
+      const filtersEl = document.getElementById('crm-stage-filters');
+      filtersEl.innerHTML = ['All', ...CRM_STAGES].map(st => {
+        const active = state.crmFilter === st;
+        return `<button onclick="setCrmFilter('${st}')" class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition border ${
+          active ? 'bg-gold-500 text-charcoal-950 border-gold-500 font-semibold' : 'bg-charcoal-900 text-cream-300/80 border-charcoal-700 hover:border-charcoal-500'
+        }">${st}</button>`;
+      }).join('');
+
+      const list = state.clients.filter(c => state.crmFilter === 'All' || c.status === state.crmFilter);
+      const grid = document.getElementById('crm-clients-grid');
+
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-full p-8 rounded-2xl bg-charcoal-900 border border-dashed border-charcoal-700 text-center text-sm text-cream-300/60">No clients in this stage.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(c => `
+        <div class="bg-charcoal-900 border border-charcoal-700/80 rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h4 class="font-serif text-xl font-semibold text-cream-50">${escapeHtml(c.name)}</h4>
+                <p class="text-xs text-cream-300/70 mt-0.5">${escapeHtml(c.email)} ${c.phone ? '• ' + escapeHtml(c.phone) : ''}</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold border shrink-0 ${getStatusBadgeClass(c.status)}">${escapeHtml(c.status)}</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-xs bg-charcoal-800/60 rounded-xl p-3 border border-charcoal-700/60">
+              <div><span class="text-cream-300/50 block">Package</span><span class="text-cream-100 font-medium">${escapeHtml(c.package || 'Custom')}</span></div>
+              <div><span class="text-cream-300/50 block">Price</span><span class="text-gold-400 font-semibold">${formatMoney(c.price)}</span></div>
+              <div><span class="text-cream-300/50 block">Date</span><span class="text-cream-100 font-medium">${formatShortDate(c.date)}</span></div>
+              <div><span class="text-cream-300/50 block">Location</span><span class="text-cream-100 font-medium truncate block">${escapeHtml(c.location || 'TBD')}</span></div>
+            </div>
+
+            ${c.notes ? `<p class="text-xs text-cream-300/75 leading-relaxed">${escapeHtml(c.notes)}</p>` : ''}
+            ${c.galleryUrl ? `<a href="${escapeHtml(c.galleryUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-xs font-medium text-gold-400 hover:text-gold-300">Open Gallery Link ↗</a>` : ''}
+          </div>
+
+          <div class="pt-3 border-t border-charcoal-700/70 flex flex-wrap items-center justify-between gap-2">
+            <select onchange="updateClientStatus('${c.id}', this.value)" class="px-2.5 py-1.5 rounded-lg bg-charcoal-800 border border-charcoal-600 text-xs text-cream-100 focus:outline-none focus:border-gold-400">
+              ${CRM_STAGES.map(s => `<option value="${s}" ${c.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+            <div class="flex items-center gap-2">
+              <button onclick="openClientModal('${c.id}')" class="px-3 py-1.5 rounded-lg bg-charcoal-800 hover:bg-charcoal-700 text-xs font-medium text-cream-200 transition">Edit</button>
+              <button onclick="sendClientToSquare('${c.id}')" class="px-3 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-xs font-semibold text-charcoal-950 transition">Send to Square</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setCrmFilter(stage) {
+      state.crmFilter = stage;
+      renderClients();
+    }
+
+    function updateClientStatus(id, newStatus) {
+      const c = state.clients.find(x => x.id === id);
+      if (c) {
+        c.status = newStatus;
+        saveStorage(STORAGE_KEYS.clients, state.clients);
+        renderClients();
+        showToast(`Status updated to ${newStatus}`);
+      }
+    }
+
+    function openClientModal(clientId) {
+      const modal = document.getElementById('client-modal');
+      const title = document.getElementById('client-modal-title');
+      if (clientId) {
+        const c = state.clients.find(x => x.id === clientId);
+        if (!c) return;
+        title.textContent = 'Edit Client';
+        document.getElementById('cm-id').value = c.id;
+        document.getElementById('cm-name').value = c.name || '';
+        document.getElementById('cm-email').value = c.email || '';
+        document.getElementById('cm-phone').value = c.phone || '';
+        document.getElementById('cm-status').value = c.status || 'Inquiry';
+        document.getElementById('cm-package').value = c.package || '';
+        document.getElementById('cm-price').value = c.price || '';
+        document.getElementById('cm-date').value = c.date || '';
+        document.getElementById('cm-location').value = c.location || '';
+        document.getElementById('cm-gallery').value = c.galleryUrl || '';
+        document.getElementById('cm-notes').value = c.notes || '';
+      } else {
+        title.textContent = 'Add New Client';
+        document.getElementById('cm-id').value = '';
+        ['cm-name','cm-email','cm-phone','cm-package','cm-price','cm-date','cm-location','cm-gallery','cm-notes'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('cm-status').value = 'Inquiry';
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closeClientModal() {
+      document.getElementById('client-modal').classList.add('hidden');
+    }
+
+    function saveClientForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('cm-id').value;
+      const payload = {
+        id: id || 'c-' + Date.now(),
+        name: document.getElementById('cm-name').value.trim(),
+        email: document.getElementById('cm-email').value.trim(),
+        phone: document.getElementById('cm-phone').value.trim(),
+        status: document.getElementById('cm-status').value,
+        package: document.getElementById('cm-package').value.trim() || 'Photography Session',
+        price: Number(document.getElementById('cm-price').value) || 0,
+        date: document.getElementById('cm-date').value,
+        location: document.getElementById('cm-location').value.trim(),
+        galleryUrl: document.getElementById('cm-gallery').value.trim(),
+        notes: document.getElementById('cm-notes').value.trim(),
+      };
+
+      if (id) {
+        const idx = state.clients.findIndex(x => x.id === id);
+        if (idx >= 0) state.clients[idx] = payload;
+        showToast('Client updated');
+      } else {
+        state.clients.unshift(payload);
+        showToast('New client added');
+      }
+      saveStorage(STORAGE_KEYS.clients, state.clients);
+      closeClientModal();
+      renderClients();
+      renderDashboard();
+    }
+
+    function sendClientToSquare(clientId) {
+      switchTab('square');
+      document.getElementById('sq-client-select').value = clientId;
+      loadClientIntoSquare();
+      showToast('Client loaded into Square Builder');
+    }
+
+    // ---------- SQUARE INVOICING ----------
+    function populateSquareClientSelect() {
+      const sel = document.getElementById('sq-client-select');
+      const current = sel.value;
+      sel.innerHTML = `<option value="">— Custom Client Details —</option>` +
+        state.clients.map(c => `<option value="${c.id}">${escapeHtml(c.name)} (${escapeHtml(c.package)})</option>`).join('');
+      if (current) sel.value = current;
+    }
+
+    function loadClientIntoSquare() {
+      const id = document.getElementById('sq-client-select').value;
+      if (!id) return;
+      const c = state.clients.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('sq-name').value = c.name;
+      document.getElementById('sq-email').value = c.email;
+      document.getElementById('sq-title').value = c.package || 'Photography Session Invoice';
+      state.lineItems = [{ name: c.package || 'Photography Package', qty: 1, price: Number(c.price) || 0 }];
+      if (c.date) {
+        document.getElementById('sq-due-deposit').value = new Date().toISOString().split('T')[0];
+        document.getElementById('sq-due-final').value = c.date;
+        document.getElementById('sq-due-full').value = c.date;
+      }
+      renderSquareLineItems();
+      updateSquarePreview();
+    }
+
+    function renderSquareLineItems() {
+      const container = document.getElementById('sq-line-items');
+      container.innerHTML = state.lineItems.map((item, idx) => `
+        <div class="grid grid-cols-12 gap-2 items-center">
+          <input type="text" value="${escapeHtml(item.name)}" placeholder="Item description"
+            oninput="updateLineItem(${idx}, 'name', this.value)"
+            class="col-span-6 px-3 py-2 rounded-lg bg-charcoal-800 border border-charcoal-600/80 text-cream-100 text-xs focus:outline-none focus:border-gold-400" />
+          <input type="number" min="1" value="${item.qty}"
+            oninput="updateLineItem(${idx}, 'qty', this.value)"
+            class="col-span-2 px-2 py-2 rounded-lg bg-charcoal-800 border border-charcoal-600/80 text-cream-100 text-xs text-center focus:outline-none focus:border-gold-400" />
+          <input type="number" min="0" step="1" value="${item.price}"
+            oninput="updateLineItem(${idx}, 'price', this.value)"
+            class="col-span-3 px-2.5 py-2 rounded-lg bg-charcoal-800 border border-charcoal-600/80 text-cream-100 text-xs focus:outline-none focus:border-gold-400" />
+          <button type="button" onclick="removeSquareLineItem(${idx})" class="col-span-1 text-cream-300/40 hover:text-red-400 flex justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function updateLineItem(idx, field, val) {
+      if (!state.lineItems[idx]) return;
+      state.lineItems[idx][field] = (field === 'name') ? val : (Number(val) || 0);
+      updateSquarePreview();
+    }
+
+    function addSquareLineItem() {
+      state.lineItems.push({ name: 'Add-on / Travel Fee', qty: 1, price: 75 });
+      renderSquareLineItems();
+      updateSquarePreview();
+    }
+
+    function removeSquareLineItem(idx) {
+      if (state.lineItems.length <= 1) return;
+      state.lineItems.splice(idx, 1);
+      renderSquareLineItems();
+      updateSquarePreview();
+    }
+
+    function setPaymentSchedule(mode) {
+      state.paymentSchedule = mode;
+      const fullBtn = document.getElementById('sched-full-btn');
+      const splitBtn = document.getElementById('sched-split-btn');
+      if (mode === 'full') {
+        fullBtn.className = 'px-3 py-1 rounded-md text-xs font-semibold bg-gold-500 text-charcoal-950 transition';
+        splitBtn.className = 'px-3 py-1 rounded-md text-xs font-medium text-cream-300/70 hover:text-cream-100 transition';
+        document.getElementById('sq-full-controls').classList.remove('hidden');
+        document.getElementById('sq-split-controls').classList.add('hidden');
+      } else {
+        splitBtn.className = 'px-3 py-1 rounded-md text-xs font-semibold bg-gold-500 text-charcoal-950 transition';
+        fullBtn.className = 'px-3 py-1 rounded-md text-xs font-medium text-cream-300/70 hover:text-cream-100 transition';
+        document.getElementById('sq-split-controls').classList.remove('hidden');
+        document.getElementById('sq-full-controls').classList.add('hidden');
+      }
+      updateSquarePreview();
+    }
+
+    function getSquareTotal() {
+      return state.lineItems.reduce((sum, i) => sum + (Number(i.qty) || 0) * (Number(i.price) || 0), 0);
+    }
+
+    function updateSquarePreview() {
+      const name = document.getElementById('sq-name').value.trim() || 'Client Name';
+      const email = document.getElementById('sq-email').value.trim() || 'client@example.com';
+      const title = document.getElementById('sq-title').value.trim() || 'Photography Session Invoice';
+      const total = getSquareTotal();
+
+      document.getElementById('prev-title').textContent = title;
+      document.getElementById('prev-client').textContent = name;
+      document.getElementById('prev-email').textContent = email;
+      document.getElementById('prev-total').textContent = formatMoney(total);
+
+      document.getElementById('prev-items').innerHTML = state.lineItems.map(i => `
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-charcoal-800">${escapeHtml(i.name || 'Item')} <span class="text-charcoal-500 text-xs">× ${i.qty}</span></span>
+          <span class="font-medium text-charcoal-950">${formatMoney(i.qty * i.price)}</span>
+        </div>
+      `).join('');
+
+      const schedEl = document.getElementById('prev-schedule');
+      if (state.paymentSchedule === 'split') {
+        const pct = Math.min(90, Math.max(10, Number(document.getElementById('sq-retainer-pct').value) || 50));
+        const depAmt = total * (pct / 100);
+        const finalAmt = total - depAmt;
+        const depDue = document.getElementById('sq-due-deposit').value || new Date().toISOString().split('T')[0];
+        const finalDue = document.getElementById('sq-due-final').value || addDaysISO(14);
+        schedEl.innerHTML = `
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-charcoal-800">1. Retainer (${pct}%) — Due ${formatShortDate(depDue)}</span>
+            <span class="font-bold text-charcoal-950">${formatMoney(depAmt)}</span>
+          </div>
+          <div class="flex items-center justify-between text-xs border-t border-cream-200 pt-2">
+            <span class="font-semibold text-charcoal-800">2. Final Balance (${100 - pct}%) — Due ${formatShortDate(finalDue)}</span>
+            <span class="font-bold text-charcoal-950">${formatMoney(finalAmt)}</span>
+          </div>
+        `;
+      } else {
+        const fullDue = document.getElementById('sq-due-full').value || addDaysISO(7);
+        schedEl.innerHTML = `
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-charcoal-800">Full Balance (100%) — Due ${formatShortDate(fullDue)}</span>
+            <span class="font-bold text-charcoal-950">${formatMoney(total)}</span>
+          </div>
+        `;
+      }
+
+      renderSquareApiPayload();
+    }
+
+    function toggleApiPanel() {
+      document.getElementById('square-api-panel').classList.toggle('hidden');
+      renderSquareApiPayload();
+    }
+
+    function setApiTab(tab) {
+      state.apiTab = tab;
+      document.getElementById('api-tab-json').className = tab === 'json'
+        ? 'px-2.5 py-1 rounded-md text-xs font-semibold bg-gold-500 text-charcoal-950'
+        : 'px-2.5 py-1 rounded-md text-xs font-semibold text-cream-300/70 hover:text-cream-100';
+      document.getElementById('api-tab-curl').className = tab === 'curl'
+        ? 'px-2.5 py-1 rounded-md text-xs font-semibold bg-gold-500 text-charcoal-950'
+        : 'px-2.5 py-1 rounded-md text-xs font-semibold text-cream-300/70 hover:text-cream-100';
+      renderSquareApiPayload();
+    }
+
+    function buildSquarePayloadObject() {
+      const name = document.getElementById('sq-name').value.trim() || 'Client Name';
+      const email = document.getElementById('sq-email').value.trim() || 'client@example.com';
+      const title = document.getElementById('sq-title').value.trim() || 'Photography Session Invoice';
+      const totalCents = Math.round(getSquareTotal() * 100);
+      const pct = Math.min(90, Math.max(10, Number(document.getElementById('sq-retainer-pct').value) || 50));
+      const depDue = document.getElementById('sq-due-deposit').value || new Date().toISOString().split('T')[0];
+      const finalDue = document.getElementById('sq-due-final').value || addDaysISO(14);
+      const fullDue = document.getElementById('sq-due-full').value || addDaysISO(7);
+
+      const paymentRequests = state.paymentSchedule === 'split' ? [
+        {
+          request_type: 'DEPOSIT',
+          due_date: depDue,
+          percentage_requested: String(pct),
+          automatic_payment_source: 'NONE',
+          reminders: [{ relative_scheduled_days: -1, message: 'Friendly reminder: your session retainer is due tomorrow.' }]
+        },
+        {
+          request_type: 'BALANCE',
+          due_date: finalDue,
+          automatic_payment_source: 'NONE',
+          reminders: [{ relative_scheduled_days: -3, message: 'Reminder: your final session balance is due soon.' }]
+        }
+      ] : [
+        {
+          request_type: 'BALANCE',
+          due_date: fullDue,
+          automatic_payment_source: 'NONE'
+        }
+      ];
+
+      return {
+        idempotency_key: 'shutterflow-' + Date.now(),
+        invoice: {
+          location_id: 'YOUR_SQUARE_LOCATION_ID',
+          order_id: 'CREATED_VIA_POST_V2_ORDERS',
+          title: title,
+          primary_recipient: {
+            customer_id: 'CREATED_VIA_POST_V2_CUSTOMERS',
+            given_name: name.split(' ')[0],
+            email_address: email
+          },
+          payment_requests: paymentRequests,
+          delivery_method: 'EMAIL',
+          accepted_payment_methods: {
+            card: true,
+            bank_account: true,
+            square_gift_card: false
+          },
+          _order_summary_reference: {
+            currency: 'USD',
+            total_money_cents: totalCents,
+            line_items: state.lineItems.map(i => ({
+              name: i.name,
+              quantity: String(i.qty),
+              base_price_money: { amount: Math.round(i.price * 100), currency: 'USD' }
+            }))
+          }
+        }
+      };
+    }
+
+    function renderSquareApiPayload() {
+      const payload = buildSquarePayloadObject();
+      const jsonStr = JSON.stringify(payload, null, 2);
+      const codeEl = document.getElementById('square-api-code');
+      if (state.apiTab === 'json') {
+        codeEl.textContent = jsonStr;
+      } else {
+        codeEl.textContent = `curl https://connect.squareupsandbox.com/v2/invoices \\\n  -X POST \\\n  -H 'Square-Version: 2025-01-23' \\\n  -H 'Authorization: Bearer YOUR_SQUARE_ACCESS_TOKEN' \\\n  -H 'Content-Type: application/json' \\\n  -d '${jsonStr}'`;
+      }
+    }
+
+    function copyApiPayload() {
+      const text = document.getElementById('square-api-code').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Square payload copied to clipboard');
+      } catch (e) {
+        showToast('Could not copy automatically');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function saveSquareInvoice(status) {
+      const clientName = document.getElementById('sq-name').value.trim() || 'Custom Client';
+      const clientEmail = document.getElementById('sq-email').value.trim() || 'client@example.com';
+      const title = document.getElementById('sq-title').value.trim() || 'Photography Session Invoice';
+      const total = getSquareTotal();
+      const pct = Number(document.getElementById('sq-retainer-pct').value) || 50;
+      const dueDate = state.paymentSchedule === 'split'
+        ? document.getElementById('sq-due-final').value || addDaysISO(14)
+        : document.getElementById('sq-due-full').value || addDaysISO(7);
+
+      const inv = {
+        id: 'inv-' + Math.floor(1000 + Math.random() * 9000),
+        clientId: document.getElementById('sq-client-select').value || '',
+        clientName,
+        clientEmail,
+        title,
+        total,
+        schedule: state.paymentSchedule,
+        retainerPct: pct,
+        dueDate,
+        status,
+        createdAt: new Date().toISOString()
+      };
+
+      state.invoices.unshift(inv);
+      saveStorage(STORAGE_KEYS.invoices, state.invoices);
+      renderSavedInvoices();
+      renderDashboard();
+      showToast(`Invoice saved as ${status}`);
+    }
+
+    function renderSavedInvoices() {
+      const container = document.getElementById('saved-invoices-list');
+      if (state.invoices.length === 0) {
+        container.innerHTML = `<div class="p-6 rounded-xl bg-charcoal-800/50 border border-dashed border-charcoal-600 text-center text-sm text-cream-300/60">No saved invoices yet.</div>`;
+        return;
+      }
+      container.innerHTML = state.invoices.map(inv => `
+        <div class="p-4 rounded-xl bg-charcoal-800/70 border border-charcoal-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-semibold text-sm text-cream-50">${escapeHtml(inv.clientName)}</span>
+              <span class="text-xs text-cream-300/50">${escapeHtml(inv.id)}</span>
+              <span class="px-2 py-0.5 text-[10px] font-semibold rounded-full border ${getStatusBadgeClass(inv.status)}">${escapeHtml(inv.status)}</span>
+            </div>
+            <p class="text-xs text-cream-300/70 mt-1">${escapeHtml(inv.title)} • ${inv.schedule === 'split' ? inv.retainerPct + '% retainer split' : 'Full payment'} • Due ${formatShortDate(inv.dueDate)}</p>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <span class="text-base font-bold text-gold-400">${formatMoney(inv.total)}</span>
+            <select onchange="updateInvoiceStatus('${inv.id}', this.value)" class="px-2.5 py-1.5 rounded-lg bg-charcoal-900 border border-charcoal-600 text-xs text-cream-100 focus:outline-none focus:border-gold-400">
+              ${['Draft','Published','Deposit Paid','Paid'].map(s => `<option value="${s}" ${inv.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateInvoiceStatus(id, status) {
+      const inv = state.invoices.find(i => i.id === id);
+      if (inv) {
+        inv.status = status;
+        saveStorage(STORAGE_KEYS.invoices, state.invoices);
+        renderSavedInvoices();
+        renderDashboard();
+        showToast(`Invoice marked ${status}`);
+      }
+    }
+
+    // ---------- INIT ----------
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('sun-date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('sq-due-deposit').value = new Date().toISOString().split('T')[0];
+      document.getElementById('sq-due-final').value = addDaysISO(14);
+      document.getElementById('sq-due-full').value = addDaysISO(7);
+      setPaymentSchedule('split');
+      renderNav();
+      updateShotListBadges();
+      renderDashboard();
+      calculateAndRenderSun();
+    });
+  </script>
+</body>
+</html>
+```
